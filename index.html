@@ -118,7 +118,7 @@ nav svg{width:20px;height:20px}
 <body>
 <div id="app">
  <div class="head">
-  <div><div class="h1">אימון בוקר</div><div class="sub"><span id="date"></span> · <span id="ver">גרסה 3</span></div></div>
+  <div><div class="h1">אימון בוקר</div><div class="sub"><span id="date"></span> · <span id="ver">גרסה 4</span></div></div>
   <div class="chip"><b id="lvN">1</b><span id="lvName">רמה 1</span></div>
  </div>
  <main id="main"></main>
@@ -161,7 +161,7 @@ function today() {
   const d = DATA.days[dayIdx], lv = level(), L = DATA.levels[String(lv)];
   const lg = log(); const done = !!lg[todayKey];
   const rest = dow > 4 && !st.get('pickedWeekend', false);
-  const pills = DATA.days.map((x, i) => `<button class="pill amber${i === dayIdx ? ' on' : ''}" data-day="${i}">${esc(x.day)}${i === dow ? ' · היום' : ''}</button>`).join('');
+  const pills = DATA.days.map((x, i) => `<button class="pill amber${i === dayIdx ? ' on' : ''}" data-day="${i}">${esc(x.day)}</button>`).join('');
   const video = lv === 1
     ? `<button class="vid thumb" data-play="${esc(d.video)}" aria-label="להפעיל את האימון במסך מלא"><img src="${esc(d.video.replace('.mp4', '.jpg'))}" alt=""><span class="bigplay">${PLAY}</span></button>`
     : `<div class="card rest"><div class="big">הסרטון של ${esc(L.name)} בהכנה</div><div class="muted" style="font-size:13.5px;line-height:1.6">בינתיים אפשר לעבוד עם הסרטון של רמה 1 ולהאריך כל תרגיל לפי הזמנים ברשימה: ${esc(L.desc)}.</div><button class="btn-ghost" data-lv1 style="margin-top:12px">להציג את הסרטון של רמה 1</button></div>`;
