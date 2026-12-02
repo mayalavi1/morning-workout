@@ -176,7 +176,7 @@ div.dayc.today{border-color:var(--amber)}
 <body>
 <div id="app">
  <div class="head">
-  <div><div class="h1">אימון בוקר</div><div class="sub"><span id="date"></span> · <span id="ver">גרסה 16</span></div></div>
+  <div><div class="h1">אימון בוקר</div><div class="sub"><span id="date"></span> · <span id="ver">גרסה 17</span></div></div>
   <div class="chip"><b id="lvN">1</b><span id="lvName">רמה 1</span></div>
  </div>
  <main id="main"></main>
@@ -215,11 +215,12 @@ $('#date').textContent = `יום ${DAYN[dow]}, ${now.getDate()} ${MON[now.getMon
 let tab = 'today', dayIdx = dow <= 4 ? dow : 0, exFilter = '';
 const level = () => st.get('level', 1);
 const log = () => st.get('log', {});
+function wkDone() { const ws = iso(weekStart(now)), s = new Set(); for (const [k, v] of Object.entries(log())) if (k.slice(0, 10) >= ws && v && v.day) s.add(v.day); return s; }
 function dayCards(sel, attr) {
-  const lg = log(), ws = weekStart(now);
+  const lg = wkDone(), ws = weekStart(now);
   return `<div class="card week">${DATA.days.map((d, i) => { const dt = new Date(ws); dt.setDate(ws.getDate() + i); const k = iso(dt);
     const val = attr === 'day' ? i : d.day;
-    return `<button class="dayc${lg[k] ? ' done' : ''}${sel === val ? ' sel' : ''}${i === dow ? ' today' : ''}" data-${attr}="${esc(val)}"><div class="d">${esc(d.day.replace('יום ', ''))}</div><div class="f">${esc(d.focus)}</div><div class="s">${lg[k] ? '✓' : ''}</div></button>`; }).join('')}</div>`;
+    return `<button class="dayc${lg.has(d.key) ? ' done' : ''}${sel === val ? ' sel' : ''}${i === dow ? ' today' : ''}" data-${attr}="${esc(val)}"><div class="d">${esc(d.day.replace('יום ', ''))}</div><div class="f">${esc(d.focus)}</div><div class="s">${lg.has(d.key) ? '✓' : ''}</div></button>`; }).join('')}</div>`;
 }
 function weekStart(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - x.getDay()); return x; }
 function setLevelChip() { const L = DATA.levels[String(level())]; $('#lvN').textContent = level(); $('#lvName').textContent = L.name.split('·')[1].trim(); }
@@ -240,7 +241,7 @@ function tcBlock() {
 }
 function today() {
   const d = DATA.days[dayIdx], lv = level(), L = DATA.levels[String(lv)];
-  const lg = log(); const done = !!lg[todayKey];
+  const done = wkDone().has(DATA.days[dayIdx].key);
   const rest = dow > 4 && !st.get('pickedWeekend', false);
   const vsrc = d.videos[String(lv)];
   const video = vsrc
@@ -267,13 +268,13 @@ function today() {
 }
 
 function plan() {
-  const lg = log(); const lv = level();
+  const lg = wkDone(); const lv = level();
   const ws = weekStart(now);
   const weekCards = DATA.days.map((d, i) => { const dt = new Date(ws); dt.setDate(ws.getDate() + i); const k = iso(dt);
-    return `<div class="dayc${lg[k] ? ' done' : ''}${i === dow ? ' today' : ''}"><div class="d">${esc(d.day.replace('יום ', ''))}</div><div class="f">${esc(d.focus)}</div><div class="s">${lg[k] ? '✓' : ''}</div></div>`; }).join('');
-  const total = Object.keys(lg).length;
-  const thisWeek = DATA.days.filter((d, i) => { const dt = new Date(ws); dt.setDate(ws.getDate() + i); return lg[iso(dt)]; }).length;
-  const atLevel = Object.values(lg).filter(x => x.level === lv).length;
+    return `<div class="dayc${lg.has(d.key) ? ' done' : ''}${i === dow ? ' today' : ''}"><div class="d">${esc(d.day.replace('יום ', ''))}</div><div class="f">${esc(d.focus)}</div><div class="s">${lg.has(d.key) ? '✓' : ''}</div></div>`; }).join('');
+  const total = Object.keys(log()).length;
+  const thisWeek = DATA.days.filter((d, i) => { const dt = new Date(ws); dt.setDate(ws.getDate() + i); return lg.has(d.key); }).length;
+  const atLevel = Object.values(log()).filter(x => x.level === lv).length;
   const goal = 10;
   const steps = [1, 2, 3].map(n => { const L = DATA.levels[String(n)]; const cls = n < lv ? 'past' : n === lv ? 'now' : '';
     const when = n === 1 ? 'שבועות 1–2' : n === 2 ? 'שבועות 3–4' : 'משבוע 5';
@@ -333,7 +334,7 @@ document.addEventListener('click', ev => {
   if (t.id === 'tc-x') { finishTC(false); return; }
   if (t.id === 'tc-ok') { finishTC(true); return; }
   if (t.hasAttribute('data-lv1')) { const d = DATA.days[dayIdx]; t.closest('.card').outerHTML = `<button class="vid thumb" data-play="${esc(d.video)}" aria-label="להפעיל את האימון במסך מלא"><img src="${esc(d.video.replace('.mp4', '.jpg'))}" alt=""><span class="bigplay">${PLAY}</span></button>`; return; }
-  if (t.id === 'doneBtn') { const l = log(); l[todayKey] = { day: DATA.days[dayIdx].key, level: level() }; st.set('log', l); render(); return; }
+  if (t.id === 'doneBtn') { const l = log(); l[todayKey + '_' + DATA.days[dayIdx].key] = { day: DATA.days[dayIdx].key, level: level() }; st.set('log', l); render(); return; }
   if (t.id === 'lvUp') { st.set('level', Math.min(3, level() + 1)); render(); return; }
   if (t.id === 'lvDown') { st.set('level', Math.max(1, level() - 1)); render(); return; }
   if (t.id === 'sh-x') { closeDemo(); }
@@ -404,7 +405,7 @@ function startTC() {
 }
 function finishTC(done) {
   clearInterval(tcId); $('#tc').hidden = true; document.body.style.overflow = '';
-  if (done) { st.set('tcDay', tcIdx() + 1); const l = log(); l[todayKey] = { day: DATA.days[dayIdx].key, level: level() }; st.set('log', l); }
+  if (done) { st.set('tcDay', tcIdx() + 1); const l = log(); l[todayKey + '_' + DATA.days[dayIdx].key] = { day: DATA.days[dayIdx].key, level: level() }; st.set('log', l); }
   render();
 }
 function closePlayer() { clearInterval(tmId); const v = $('#pl-v'); try { v.pause(); } catch (e) {} v.removeAttribute('src'); v.load(); $('#player').hidden = true; document.body.style.overflow = ''; }
