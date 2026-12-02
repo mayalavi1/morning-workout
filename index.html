@@ -155,7 +155,7 @@ function today() {
   const rest = dow > 4 && !st.get('pickedWeekend', false);
   const pills = DATA.days.map((x, i) => `<button class="pill amber${i === dayIdx ? ' on' : ''}" data-day="${i}">${esc(x.day)}${i === dow ? ' · היום' : ''}</button>`).join('');
   const video = lv === 1
-    ? `<div class="vid"><video controls playsinline preload="metadata" src="${esc(d.video)}"></video></div>`
+    ? `<div class="vid"><video class="dayvid" controls preload="metadata" src="${esc(d.video)}"></video></div>`
     : `<div class="card rest"><div class="big">הסרטון של ${esc(L.name)} בהכנה</div><div class="muted" style="font-size:13.5px;line-height:1.6">בינתיים אפשר לעבוד עם הסרטון של רמה 1 ולהאריך כל תרגיל לפי הזמנים ברשימה: ${esc(L.desc)}.</div><button class="btn-ghost" data-lv1 style="margin-top:12px">להציג את הסרטון של רמה 1</button></div>`;
   return `
    ${dow > 4 ? `<div class="card note" style="margin-top:6px">היום ${dow === 5 ? 'שישי' : 'שבת'} – יום מנוחה. רוצה להשלים אימון שפספסת? בחרי יום.</div>` : ''}
@@ -234,7 +234,7 @@ document.addEventListener('click', ev => {
   if (t.dataset.day !== undefined) { dayIdx = +t.dataset.day; render(); return; }
   if (t.dataset.f !== undefined) { exFilter = t.dataset.f; render(); return; }
   if (t.dataset.demo) { openDemo(t.dataset.demo); return; }
-  if (t.hasAttribute('data-lv1')) { const d = DATA.days[dayIdx]; t.closest('.card').outerHTML = `<div class="vid"><video controls playsinline preload="metadata" src="${esc(d.video)}"></video></div>`; return; }
+  if (t.hasAttribute('data-lv1')) { const d = DATA.days[dayIdx]; t.closest('.card').outerHTML = `<div class="vid"><video class="dayvid" controls preload="metadata" src="${esc(d.video)}"></video></div>`; return; }
   if (t.id === 'doneBtn') { const l = log(); l[todayKey] = { day: DATA.days[dayIdx].key, level: level() }; st.set('log', l); render(); return; }
   if (t.id === 'lvUp') { st.set('level', Math.min(3, level() + 1)); render(); return; }
   if (t.id === 'lvDown') { st.set('level', Math.max(1, level() - 1)); render(); return; }
@@ -249,6 +249,16 @@ function openDemo(id) {
   $('#sheet').hidden = false;
 }
 function closeDemo() { $('#sheet').hidden = true; $('#sh-b').innerHTML = ''; }
+// full screen when the day video starts (iPhone plays full screen on its own without playsinline)
+document.addEventListener('play', ev => {
+  const v = ev.target;
+  if (!v.classList || !v.classList.contains('dayvid')) return;
+  if (document.fullscreenElement || document.webkitFullscreenElement) return;
+  try {
+    if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
+    else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+  } catch (e) {}
+}, true);
 $('#sheet').addEventListener('click', ev => { if (ev.target.id === 'sheet') closeDemo(); });
 addEventListener('keydown', ev => { if (ev.key === 'Escape') closeDemo(); });
 render();
