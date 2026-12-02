@@ -124,6 +124,17 @@ div.dayc.today{border-color:var(--amber)}
 .pl-timer .tb{height:6px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden;margin:8px auto 0;max-width:220px}
 .pl-timer .tb i{display:block;height:100%;width:100%;background:var(--amber);border-radius:6px;margin-inline-start:auto}
 .pl-timer .btn-ghost{color:#fff;border-color:rgba(255,255,255,.5);margin-top:10px;background:rgba(0,0,0,.4)}
+/* exercise demo: like the full workout – clip in a card, name and timer below it, nothing over the trainer */
+.player.ex{background:var(--bg);flex-direction:column;justify-content:flex-start;gap:10px;padding:calc(70px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom))}
+.player.ex video{width:auto;max-width:100%;height:auto;max-height:52vh;aspect-ratio:9/16;object-fit:cover;border-radius:20px;background:#fff;border:1px solid var(--line);order:2}
+.player.ex .pl-t{position:static;background:none;padding:0;order:1;font-family:var(--display);font-size:22px;color:var(--text)}
+.player.ex .pl-timer{position:static;order:3;left:auto;right:auto;color:var(--text);width:100%}
+.player.ex .pl-timer .nm{font-size:78px;text-shadow:none}
+.player.ex .pl-timer.go .nm{color:var(--amber)}
+.player.ex .pl-timer .tb{background:var(--surfaceHi);max-width:280px;height:8px}
+.player.ex .pl-timer .lb{color:var(--muted);font-size:15px}
+.player.ex .pl-timer .btn-ghost{color:var(--text);border-color:var(--line);background:transparent}
+.player.ex .pl-x{background:var(--surface);border-color:var(--line);color:var(--text)}
 .pl-x{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline-start:12px;width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:20px;border:1px solid rgba(255,255,255,.25)}
 [hidden]{display:none!important}
 </style>
@@ -131,7 +142,7 @@ div.dayc.today{border-color:var(--amber)}
 <body>
 <div id="app">
  <div class="head">
-  <div><div class="h1">אימון בוקר</div><div class="sub"><span id="date"></span> · <span id="ver">גרסה 11</span></div></div>
+  <div><div class="h1">אימון בוקר</div><div class="sub"><span id="date"></span> · <span id="ver">גרסה 12</span></div></div>
   <div class="chip"><b id="lvN">1</b><span id="lvName">רמה 1</span></div>
  </div>
  <main id="main"></main>
@@ -287,6 +298,7 @@ function openPlayer(src, ex) {
   if (ex) $('#pl-t').innerHTML = `<b>${esc(ex.name)}</b>${ex.back ? `<div class="warn">${WARN}<span>${esc(DATA.backWarn)}</span></div>` : ''}`;
   v.src = src; $('#player').hidden = false;
   $('#pl-tm').hidden = !ex;
+  $('#player').classList.toggle('ex', !!ex);
   if (ex) startTimer();
   document.body.style.overflow = 'hidden';
   try { const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
