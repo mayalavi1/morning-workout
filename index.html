@@ -149,7 +149,11 @@ div.dayc.today{border-color:var(--amber)}
 .tc-lb{font-size:14px;color:var(--muted);margin-top:8px}
 .tcv .tt{font-family:var(--display);font-size:84px;font-weight:700;line-height:1;color:var(--cyan)}
 .tcv .tt.prep{color:var(--amber)}
-#tc-v{display:block;width:min(52vw,230px);aspect-ratio:9/16;object-fit:cover;border-radius:16px;margin:0 auto 10px;background:#000}
+#tc-v{display:block;height:min(54vh,54dvh,600px);width:auto;max-width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:16px;margin:0 auto 8px;background:#000}
+.tcv:has(#tc-v:not([hidden])){padding-top:calc(58px + env(safe-area-inset-top));gap:6px}
+.tcv:has(#tc-v:not([hidden])) .tc-card{padding:10px 12px;background:none;border:0}
+.tcv:has(#tc-v:not([hidden])) .tt{font-size:60px}
+.tcv:has(#tc-v:not([hidden])) .tc-en{display:none}
 #tc-v[hidden]{display:none}
 .tcv .tb{height:8px;background:var(--surfaceHi);border-radius:8px;overflow:hidden;width:100%;max-width:280px;margin:10px auto 0}
 .tcv .tb i{display:block;height:100%;background:var(--cyan);margin-inline-start:auto}
@@ -178,7 +182,7 @@ div.dayc.today{border-color:var(--amber)}
 <body>
 <div id="app">
  <div class="head">
-  <div><div class="h1">אימון בוקר</div><div class="sub"><span id="date"></span> · <span id="ver">גרסה 21</span></div></div>
+  <div><div class="h1">אימון בוקר</div><div class="sub"><span id="date"></span> · <span id="ver">גרסה 22</span></div></div>
   <div class="chip"><b id="lvN">1</b><span id="lvName">רמה 1</span></div>
  </div>
  <main id="main"></main>
