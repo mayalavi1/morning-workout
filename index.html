@@ -67,12 +67,16 @@ nav svg{width:20px;height:20px}
 .warn{display:flex;gap:8px;align-items:flex-start;background:var(--amberSoft);color:#F3C77E;border-radius:12px;padding:8px 11px;font-size:12.5px;line-height:1.45;margin-top:6px}
 .warn svg{flex:none;margin-top:1px}
 .week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:14px}
-.dayc{border:1px solid var(--line);border-radius:14px;padding:9px 4px;text-align:center;background:var(--surfaceHi)}
+.dayc{border:1px solid var(--line);border-radius:14px;padding:9px 4px;text-align:center;background:var(--surfaceHi);display:block;width:100%;cursor:default}
+button.dayc{cursor:pointer}
+.dayc.sel{border-color:var(--amber);background:var(--amberSoft)}
+.dayc.sel .d{color:var(--amber);font-weight:700}
 .dayc .d{font-size:12px;color:var(--muted)}
 .dayc .f{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.25;min-height:28px}
 .dayc .s{width:22px;height:22px;border-radius:50%;margin:6px auto 0;border:2px solid var(--line);display:flex;align-items:center;justify-content:center}
 .dayc.done .s{background:var(--ok);border-color:var(--ok);color:#0E1518}
-.dayc.today{border-color:var(--amber)}
+div.dayc.today{border-color:var(--amber)}
+.dayc.today .d{color:var(--amber);font-weight:700}
 .steps{padding:6px 14px 14px}
 .step{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .step:first-child{border-top:0}
@@ -113,6 +117,13 @@ nav svg{width:20px;height:20px}
 .player video{width:100%;height:100%;object-fit:contain;background:#000}
 .pl-t{position:absolute;left:0;right:0;bottom:0;padding:16px 18px calc(22px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-size:19px;text-align:center}
 .pl-t .warn{justify-content:center;margin:8px auto 0;max-width:340px}
+.pl-timer{position:absolute;top:calc(14px + env(safe-area-inset-top));left:70px;right:70px;text-align:center;color:#fff}
+.pl-timer .lb{font-size:14px;opacity:.85;min-height:18px}
+.pl-timer .nm{font-family:var(--display);font-size:64px;font-weight:700;line-height:1;color:var(--amber);text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.pl-timer.go .nm{color:#fff}
+.pl-timer .tb{height:6px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden;margin:8px auto 0;max-width:220px}
+.pl-timer .tb i{display:block;height:100%;width:100%;background:var(--amber);border-radius:6px;margin-inline-start:auto}
+.pl-timer .btn-ghost{color:#fff;border-color:rgba(255,255,255,.5);margin-top:10px;background:rgba(0,0,0,.4)}
 .pl-x{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline-start:12px;width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:20px;border:1px solid rgba(255,255,255,.25)}
 [hidden]{display:none!important}
 </style>
@@ -120,7 +131,7 @@ nav svg{width:20px;height:20px}
 <body>
 <div id="app">
  <div class="head">
-  <div><div class="h1">אימון בוקר</div><div class="sub"><span id="date"></span> · <span id="ver">גרסה 6</span></div></div>
+  <div><div class="h1">אימון בוקר</div><div class="sub"><span id="date"></span> · <span id="ver">גרסה 7</span></div></div>
   <div class="chip"><b id="lvN">1</b><span id="lvName">רמה 1</span></div>
  </div>
  <main id="main"></main>
@@ -130,7 +141,7 @@ nav svg{width:20px;height:20px}
   <button data-t="ex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11M3 9v6M21 9v6M6 7v10M18 7v10"/></svg>תרגילים</button>
  </nav>
 </div>
-<div id="player" class="player" hidden><video id="pl-v" controls playsinline></video><div class="pl-t" id="pl-t" hidden></div><button class="pl-x" id="pl-x" aria-label="סגירה">✕</button></div>
+<div id="player" class="player" hidden><video id="pl-v" controls playsinline></video><div class="pl-t" id="pl-t" hidden></div><div class="pl-timer" id="pl-tm" hidden><div class="lb" id="pl-lb"></div><div class="nm" id="pl-n"></div><div class="tb"><i id="pl-bar"></i></div><button class="btn-ghost" id="pl-re" hidden>שוב</button></div><button class="pl-x" id="pl-x" aria-label="סגירה">✕</button></div>
 <div id="sheet" class="sheet-bg" hidden><div class="sheet" role="dialog" aria-modal="true"><h3 id="sh-t"></h3><div id="sh-b"></div><button class="btn-ghost" id="sh-x" style="width:100%;margin-top:12px">סגירה</button></div></div>
 <script>
 {
@@ -151,6 +162,12 @@ $('#date').textContent = `יום ${DAYN[dow]}, ${now.getDate()} ${MON[now.getMon
 let tab = 'today', dayIdx = dow <= 4 ? dow : 0, exFilter = '';
 const level = () => st.get('level', 1);
 const log = () => st.get('log', {});
+function dayCards(sel, attr) {
+  const lg = log(), ws = weekStart(now);
+  return `<div class="card week">${DATA.days.map((d, i) => { const dt = new Date(ws); dt.setDate(ws.getDate() + i); const k = iso(dt);
+    const val = attr === 'day' ? i : d.day;
+    return `<button class="dayc${lg[k] ? ' done' : ''}${sel === val ? ' sel' : ''}${i === dow ? ' today' : ''}" data-${attr}="${esc(val)}"><div class="d">${esc(d.day.replace('יום ', ''))}</div><div class="f">${esc(d.focus)}</div><div class="s">${lg[k] ? '✓' : ''}</div></button>`; }).join('')}</div>`;
+}
 function weekStart(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - x.getDay()); return x; }
 function setLevelChip() { const L = DATA.levels[String(level())]; $('#lvN').textContent = level(); $('#lvName').textContent = L.name.split('·')[1].trim(); }
 
@@ -163,13 +180,12 @@ function today() {
   const d = DATA.days[dayIdx], lv = level(), L = DATA.levels[String(lv)];
   const lg = log(); const done = !!lg[todayKey];
   const rest = dow > 4 && !st.get('pickedWeekend', false);
-  const pills = DATA.days.map((x, i) => `<button class="pill amber${i === dayIdx ? ' on' : ''}" data-day="${i}">${esc(x.day.replace('יום ', ''))}</button>`).join('');
   const video = lv === 1
     ? `<button class="vid thumb" data-play="${esc(d.video)}" aria-label="להפעיל את האימון במסך מלא"><img src="${esc(d.video.replace('.mp4', '.jpg'))}" alt=""><span class="bigplay">${PLAY}</span></button>`
     : `<div class="card rest"><div class="big">הסרטון של ${esc(L.name)} בהכנה</div><div class="muted" style="font-size:13.5px;line-height:1.6">בינתיים אפשר לעבוד עם הסרטון של רמה 1 ולהאריך כל תרגיל לפי הזמנים ברשימה: ${esc(L.desc)}.</div><button class="btn-ghost" data-lv1 style="margin-top:12px">להציג את הסרטון של רמה 1</button></div>`;
   return `
    ${dow > 4 ? `<div class="card note" style="margin-top:6px">היום ${dow === 5 ? 'שישי' : 'שבת'} – יום מנוחה. רוצה להשלים אימון שפספסת? בחרי יום.</div>` : ''}
-   <div class="pills" style="margin:8px 0 12px">${pills}</div>
+   <div style="margin:6px 0 12px">${dayCards(dayIdx, 'day')}</div>
    <div class="card focus"><div class="t">${esc(d.day)} · <em>${esc(d.focus)}</em></div><span class="tag">${lv === 1 ? '10 דק׳' : lv === 2 ? '~13 דק׳' : '~16 דק׳'}</span></div>
    <div style="margin-top:10px">${video}</div>
    ${d.main.some(id => DATA.ex[id].back) ? `<div class="warn" style="margin-top:10px">${WARN}<span>יש היום תרגילים שמסומנים לגב: אם כואב – להפסיק ולדלג. שאר האימון ממשיך כרגיל.</span></div>` : ''}
@@ -220,8 +236,7 @@ function plan() {
 }
 
 function exercises() {
-  const days = ['', ...DATA.dayNames, 'כל יום'];
-  const pills = days.map(x => `<button class="pill${x === exFilter ? ' on' : ''}" data-f="${esc(x)}">${x ? esc(x.replace('יום ', '')) : 'הכל'}</button>`).join('');
+  const pills = [['', 'כל התרגילים'], ['כל יום', 'חימום ומתיחות']].map(([v, t]) => `<button class="pill${v === exFilter ? ' on' : ''}" data-f="${esc(v)}">${esc(t)}</button>`).join('');
   const list = DATA.order.map(id => DATA.ex[id]).filter(e => !exFilter || e.day.includes(exFilter)).map(e => `
    <div class="card exc">
     <div class="top"><div class="nm">${esc(e.name)}<div class="meta">${esc(e.day)} · ${esc(e.area)} · ${esc(e.equip)}</div></div>${e.clip ? `<button class="play" data-demo="${esc(e.id)}" aria-label="הדגמה">${PLAY}</button>` : ''}</div>
@@ -229,7 +244,7 @@ function exercises() {
     ${e.video ? `<span class="badge y">בסרטון · רמה ${e.video}</span>` : `<span class="badge n">עוד לא בסרטון · נכנס ברמה ${e.reps['2'] !== '—' ? 2 : 3}</span>`}
     ${e.back ? `<div class="warn">${WARN}<span>${esc(DATA.backWarn)}</span></div>` : ''}
    </div>`).join('');
-  return `<div class="pills" style="margin:6px 0 12px">${pills}</div>${list}`;
+  return `<div style="margin:6px 0 8px">${dayCards(exFilter, 'f')}</div><div class="pills" style="margin:0 0 12px">${pills}</div>${list}`;
 }
 
 function render() {
@@ -241,10 +256,11 @@ document.addEventListener('click', ev => {
   const t = ev.target.closest('button'); if (!t) return;
   if (t.dataset.t) { tab = t.dataset.t; render(); scrollTo(0, 0); return; }
   if (t.dataset.day !== undefined) { dayIdx = +t.dataset.day; render(); return; }
-  if (t.dataset.f !== undefined) { exFilter = t.dataset.f; render(); return; }
+  if (t.dataset.f !== undefined) { exFilter = exFilter === t.dataset.f ? '' : t.dataset.f; render(); return; }
   if (t.dataset.demo) { const e = DATA.ex[t.dataset.demo]; openPlayer(e.clip, e); return; }
   if (t.dataset.play) { openPlayer(t.dataset.play); return; }
   if (t.id === 'pl-x') { closePlayer(); return; }
+  if (t.id === 'pl-re') { startTimer(); return; }
   if (t.hasAttribute('data-lv1')) { const d = DATA.days[dayIdx]; t.closest('.card').outerHTML = `<button class="vid thumb" data-play="${esc(d.video)}" aria-label="להפעיל את האימון במסך מלא"><img src="${esc(d.video.replace('.mp4', '.jpg'))}" alt=""><span class="bigplay">${PLAY}</span></button>`; return; }
   if (t.id === 'doneBtn') { const l = log(); l[todayKey] = { day: DATA.days[dayIdx].key, level: level() }; st.set('log', l); render(); return; }
   if (t.id === 'lvUp') { st.set('level', Math.min(3, level() + 1)); render(); return; }
@@ -265,10 +281,30 @@ function openPlayer(src, ex) {
   $('#pl-t').hidden = !ex;
   if (ex) $('#pl-t').innerHTML = `<b>${esc(ex.name)}</b>${ex.back ? `<div class="warn">${WARN}<span>${esc(DATA.backWarn)}</span></div>` : ''}`;
   v.src = src; $('#player').hidden = false;
+  $('#pl-tm').hidden = !ex;
+  if (ex) startTimer();
   document.body.style.overflow = 'hidden';
   try { const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
 }
-function closePlayer() { const v = $('#pl-v'); try { v.pause(); } catch (e) {} v.removeAttribute('src'); v.load(); $('#player').hidden = true; document.body.style.overflow = ''; }
+let tmId = null, actx = null;
+function beep(f, d) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; o.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(0.25, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d); o.start(); o.stop(actx.currentTime + d); } catch (e) {} }
+function startTimer() {
+  clearInterval(tmId);
+  const work = DATA.levels[String(level())].work, prep = 3, t0 = Date.now();
+  const box = $('#pl-tm'); $('#pl-re').hidden = true;
+  let last = null;
+  const tick = () => {
+    const el = (Date.now() - t0) / 1000;
+    let lb, n, frac;
+    if (el < prep) { lb = 'מתחילים בעוד'; n = Math.ceil(prep - el); frac = 1; box.classList.remove('go'); }
+    else if (el < prep + work) { lb = 'עבודה'; n = Math.ceil(prep + work - el); frac = (prep + work - el) / work; box.classList.add('go'); }
+    else { lb = 'כל הכבוד!'; n = '✓'; frac = 0; clearInterval(tmId); $('#pl-re').hidden = false; }
+    if (n !== last) { if (el < prep) beep(660, .12); else if (n === work) beep(990, .3); else if (n === '✓') beep(520, .5); last = n; }
+    $('#pl-lb').textContent = lb; $('#pl-n').textContent = n; $('#pl-bar').style.width = (frac * 100) + '%';
+  };
+  tick(); tmId = setInterval(tick, 200);
+}
+function closePlayer() { clearInterval(tmId); const v = $('#pl-v'); try { v.pause(); } catch (e) {} v.removeAttribute('src'); v.load(); $('#player').hidden = true; document.body.style.overflow = ''; }
 function closeDemo() { $('#sheet').hidden = true; $('#sh-b').innerHTML = ''; }
 $('#sheet').addEventListener('click', ev => { if (ev.target.id === 'sheet') closeDemo(); });
 addEventListener('keydown', ev => { if (ev.key === 'Escape') { closeDemo(); closePlayer(); } });
