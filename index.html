@@ -226,7 +226,6 @@ function exercises() {
     <div class="reps">${['1', '2', '3'].map(n => `<div class="${e.reps[n] === '—' ? 'off' : ''}"><b>רמה ${n}</b>${esc(e.reps[n])}</div>`).join('')}</div>
     ${e.video ? `<span class="badge y">בסרטון · רמה ${e.video}</span>` : `<span class="badge n">עוד לא בסרטון · נכנס ברמה ${e.reps['2'] !== '—' ? 2 : 3}</span>`}
     ${e.back ? `<div class="warn">${WARN}<span>${esc(DATA.backWarn)}</span></div>` : ''}
-    <div class="meta" style="margin-top:8px">מהסרטון של ${esc(e.src)}</div>
    </div>`).join('');
   return `<div class="pills" style="margin:6px 0 12px">${pills}</div>${list}`;
 }
