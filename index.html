@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0E1518">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="אימון בוקר">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>אימון בוקר</title>
+<style>
+/* Same look as the calorie app (calorie-ios): dark surfaces, amber primary, cyan secondary, serif headings */
+:root{
+  --bg:#0E1518; --surface:#182225; --surfaceHi:#1F2C30; --line:#2A393D;
+  --text:#E7EFEB; --muted:#8CA39B; --amber:#E8A03B; --amberSoft:#3A2C15;
+  --cyan:#54B6D6; --danger:#E2684F; --ok:#6FC28C;
+  --display:'Frank Ruhl Libre','Times New Roman',Georgia,serif;
+  --body:-apple-system,BlinkMacSystemFont,'Segoe UI','Heebo','Arial Hebrew',Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--body)}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:none}
+#app{max-width:460px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+button{cursor:pointer;border:none;background:none;font-family:var(--body);color:var(--text)}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px}
+.btn{background:var(--amber);color:#14191B;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px}
+.btn[disabled]{opacity:.45}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:11px 16px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
+.btn-cyan{background:var(--cyan);color:#0E1518}
+.head{padding:20px 18px 10px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.h1{font-family:var(--display);font-size:24px;font-weight:700}
+.sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.chip{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:30px;padding:7px 12px;flex-shrink:0}
+.chip b{width:24px;height:24px;border-radius:50%;background:var(--amberSoft);color:var(--amber);display:flex;align-items:center;justify-content:center;font-size:12px}
+.chip span{font-size:13px;font-weight:600;white-space:nowrap}
+main{flex:1;padding:0 16px 24px}
+.sec{margin:22px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sec h2{font-family:var(--display);font-size:17px;font-weight:700;margin:0}
+.muted{color:var(--muted)}
+.pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.pill{padding:8px 14px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:13px;white-space:nowrap;min-height:38px}
+.pill.on{background:var(--cyan);border-color:var(--cyan);color:#0E1518;font-weight:700}
+.pill.amber.on{background:var(--amber);border-color:var(--amber);color:#14191B}
+nav{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav button{flex:1;padding:11px 0 13px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);font-size:11px;font-weight:500}
+nav button.on{color:var(--amber);font-weight:700}
+nav svg{width:20px;height:20px}
+.vid{border-radius:20px;overflow:hidden;background:#000;aspect-ratio:9/16;max-height:70vh;margin:0 auto;border:1px solid var(--line)}
+.vid video{width:100%;height:100%;display:block;object-fit:contain;background:#f6f1ea}
+.focus{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:14px 16px}
+.focus .t{font-family:var(--display);font-size:20px;font-weight:700}
+.focus .t em{font-style:normal;color:var(--amber)}
+.tag{font-size:12px;color:var(--muted);white-space:nowrap}
+.ex{display:flex;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--line)}
+.ex:first-of-type{border-top:0}
+.num{width:28px;height:28px;border-radius:9px;background:var(--surfaceHi);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;flex-shrink:0}
+.ex .nm{flex:1;font-size:14.5px;font-weight:600;line-height:1.35}
+.ex .nm small{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:1px}
+.dur{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.play{width:36px;height:36px;border-radius:10px;background:var(--amberSoft);color:var(--amber);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.blk{padding:12px 14px 4px;font-size:12.5px;color:var(--muted)}
+.warn{display:flex;gap:8px;align-items:flex-start;background:var(--amberSoft);color:#F3C77E;border-radius:12px;padding:8px 11px;font-size:12.5px;line-height:1.45;margin-top:6px}
+.warn svg{flex:none;margin-top:1px}
+.week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:14px}
+.dayc{border:1px solid var(--line);border-radius:14px;padding:9px 4px;text-align:center;background:var(--surfaceHi)}
+.dayc .d{font-size:12px;color:var(--muted)}
+.dayc .f{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.25;min-height:28px}
+.dayc .s{width:22px;height:22px;border-radius:50%;margin:6px auto 0;border:2px solid var(--line);display:flex;align-items:center;justify-content:center}
+.dayc.done .s{background:var(--ok);border-color:var(--ok);color:#0E1518}
+.dayc.today{border-color:var(--amber)}
+.steps{padding:6px 14px 14px}
+.step{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.step:first-child{border-top:0}
+.step .dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;color:var(--muted)}
+.step.now .dot{border-color:var(--amber);background:var(--amberSoft);color:var(--amber)}
+.step.past .dot{border-color:var(--ok);background:var(--ok);color:#0E1518}
+.step .tt{font-weight:700;font-size:14.5px}
+.step .dd{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:2px}
+.bar{height:8px;background:var(--surfaceHi);border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--amber);border-radius:8px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px}
+.stat{text-align:center}
+.stat b{display:block;font-family:var(--display);font-size:26px;color:var(--amber)}
+.stat span{font-size:12px;color:var(--muted)}
+.exc{padding:13px 14px;margin-bottom:8px}
+.exc .top{display:flex;gap:10px;align-items:center}
+.exc .top .nm{flex:1;font-weight:700;font-size:14.5px}
+.exc .meta{font-size:12px;color:var(--muted);margin-top:2px}
+.reps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.reps div{background:var(--surfaceHi);border:1px solid var(--line);border-radius:10px;padding:7px 8px;font-size:12px;line-height:1.35}
+.reps div b{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-bottom:2px}
+.reps div.off{opacity:.45}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;margin-top:8px}
+.badge.y{background:rgba(111,194,140,.15);color:var(--ok)}
+.badge.n{background:var(--surfaceHi);color:var(--muted);border:1px solid var(--line)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:460px;padding:18px 18px calc(24px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto}
+.sheet h3{font-family:var(--display);font-size:20px;margin:0 0 10px}
+.sheet video{width:100%;max-height:56vh;object-fit:contain;border-radius:16px;background:#fff;display:block}
+.note{padding:14px 16px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+.rest{padding:26px 18px;text-align:center}
+.rest .big{font-family:var(--display);font-size:26px;font-weight:700;margin-bottom:6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="head">
+  <div><div class="h1">אימון בוקר</div><div class="sub" id="date"></div></div>
+  <div class="chip"><b id="lvN">1</b><span id="lvName">רמה 1</span></div>
+ </div>
+ <main id="main"></main>
+ <nav>
+  <button data-t="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>היום</button>
+  <button data-t="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>התוכנית</button>
+  <button data-t="ex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11M3 9v6M21 9v6M6 7v10M18 7v10"/></svg>תרגילים</button>
+ </nav>
+</div>
+<div id="sheet" class="sheet-bg" hidden><div class="sheet" role="dialog" aria-modal="true"><h3 id="sh-t"></h3><div id="sh-b"></div><button class="btn-ghost" id="sh-x" style="width:100%;margin-top:12px">סגירה</button></div></div>
+<script>
+{
+const DATA = {"ex": {"march": {"id": "march", "name": "הרמות ברכיים במקום", "area": "חימום", "equip": "בלי ציוד", "back": false, "src": "Shrutifitz (טבטה) · Harmony Kai", "reps": {"1": "30 שנ׳ הליכה במקום", "2": "40 שנ׳ ריצה במקום", "3": "45 שנ׳ ריצה מהירה"}, "video": 1, "day": "כל יום (חימום)", "clip": "c/march.mp4"}, "step_jack": {"id": "step_jack", "name": "פיסוק בצעד צד", "area": "חימום", "equip": "בלי ציוד", "back": false, "src": "Shrutifitz (טבטה)", "reps": {"1": "30 שנ׳ בצעד (בלי קפיצה)", "2": "40 שנ׳ בצעד מהיר", "3": "45 שנ׳ קפיצות פיסוק"}, "video": 1, "day": "כל יום (חימום)", "clip": "c/step_jack.mp4"}, "arm_circles": {"id": "arm_circles", "name": "סיבובי ידיים", "area": "חימום", "equip": "בלי ציוד", "back": false, "src": "Filgiri Sonali (ידיים)", "reps": {"1": "30 שנ׳", "2": "40 שנ׳", "3": "45 שנ׳ עם בקבוקי מים"}, "video": 1, "day": "כל יום (חימום)", "clip": "c/arm_circles.mp4"}, "cross_crunch": {"id": "cross_crunch", "name": "מרפק לברך נגדית בעמידה", "area": "בטן", "equip": "בלי ציוד (רמה 2: משקולת)", "back": false, "src": "Harmony Kai · Coachzanele24", "reps": {"1": "30 שנ׳ ×2", "2": "40 שנ׳ ×2 עם משקולת", "3": "45 שנ׳ ×3 עם משקולת"}, "video": 1, "day": "יום ראשון", "clip": "c/cross_crunch.mp4"}, "side_crunch": {"id": "side_crunch", "name": "מרפק לברך באותו צד", "area": "בטן", "equip": "בלי ציוד (רמה 2: משקולת)", "back": false, "src": "Harmony Kai", "reps": {"1": "30 שנ׳ ×2", "2": "40 שנ׳ ×2 עם משקולת", "3": "45 שנ׳ ×3 עם משקולת"}, "video": 1, "day": "יום ראשון", "clip": "c/side_crunch.mp4"}, "wall_climber": {"id": "wall_climber", "name": "מטפס הרים על הקיר", "area": "בטן", "equip": "קיר", "back": false, "src": "Coach Kenny24", "reps": {"1": "30 שנ׳ ×2 איטי", "2": "40 שנ׳ ×2", "3": "45 שנ׳ ×3 מהיר"}, "video": 1, "day": "יום ראשון", "clip": "c/wall_climber.mp4"}, "knee_crunch": {"id": "knee_crunch", "name": "ברך למעלה וידיים למטה", "area": "בטן", "equip": "בלי ציוד", "back": false, "src": "Coachzanele24 (100 חזרות)", "reps": {"1": "30 שנ׳ ×2 (כ-25 חזרות)", "2": "40 שנ׳ ×2 (כ-35)", "3": "45 שנ׳ ×3 (100 בסך הכל)"}, "video": 1, "day": "יום ראשון", "clip": "c/knee_crunch.mp4"}, "seat_open": {"id": "seat_open", "name": "פתיחה וסגירה של הידיים (ישיבה)", "area": "ידיים", "equip": "כיסא", "back": false, "src": "Selfit (ישיבה על כיסא) · Sonali", "reps": {"1": "30 שנ׳ ×2 (כ-20 חזרות)", "2": "40 שנ׳ ×2", "3": "3 סטים ×20 עם בקבוקים"}, "video": 1, "day": "יום שני", "clip": "c/seat_open.mp4"}, "seat_pulse": {"id": "seat_pulse", "name": "פעימות בידיים פרושות", "area": "ידיים", "equip": "כיסא", "back": false, "src": "Selfit (ישיבה על כיסא)", "reps": {"1": "30 שנ׳ ×2", "2": "40 שנ׳ ×2", "3": "45 שנ׳ ×3"}, "video": 1, "day": "יום שני", "clip": "c/seat_pulse.mp4"}, "seat_press": {"id": "seat_press", "name": "לחיצת כתפיים", "area": "ידיים", "equip": "כיסא + משקולות קלות / בקבוקי מים", "back": false, "src": "מאמן הידיים עם בקבוקי מים", "reps": {"1": "30 שנ׳ ×2 בקבוקים", "2": "40 שנ׳ ×2 משקולות", "3": "5 סטים ×20 שנ׳"}, "video": 1, "day": "יום שני", "clip": "c/seat_press.mp4"}, "seat_curl": {"id": "seat_curl", "name": "כפיפת מרפקים", "area": "ידיים", "equip": "כיסא + משקולות קלות / בקבוקי מים", "back": false, "src": "מאמן הידיים עם בקבוקי מים", "reps": {"1": "30 שנ׳ ×2 בקבוקים", "2": "40 שנ׳ ×2 משקולות", "3": "5 סטים ×20 שנ׳"}, "video": 1, "day": "יום שני", "clip": "c/seat_curl.mp4"}, "knee_hug": {"id": "knee_hug", "name": "חיבוק ברכיים לחזה בשכיבה", "area": "בטן (רצפה)", "equip": "מזרן / מיטה", "back": false, "src": "LazyFit – פילאטיס במיטה", "reps": {"1": "30 שנ׳ ×2", "2": "40 שנ׳ ×2", "3": "45 שנ׳ ×3"}, "video": 1, "day": "יום שלישי", "clip": "c/knee_hug.mp4"}, "kneel_reach": {"id": "kneel_reach", "name": "ידיים למעלה ומשיכה למטה (כריעה)", "area": "בטן (רצפה)", "equip": "מזרן", "back": false, "src": "FitwithCarla – בטן בכריעה", "reps": {"1": "30 שנ׳ ×2 (כ-15)", "2": "25 חזרות ×3", "3": "25 חזרות ×3 עם משקולת"}, "video": 1, "day": "יום שלישי", "clip": "c/kneel_reach.mp4"}, "kneel_bend": {"id": "kneel_bend", "name": "כפיפות צד בכריעה", "area": "בטן (רצפה)", "equip": "מזרן", "back": false, "src": "FitwithCarla – בטן בכריעה", "reps": {"1": "30 שנ׳ ×2", "2": "45 חזרות ×3", "3": "45 חזרות ×3, מנוחה 60 שנ׳"}, "video": 1, "day": "יום שלישי", "clip": "c/kneel_bend.mp4"}, "reverse_crunch": {"id": "reverse_crunch", "name": "כפיפת בטן הפוכה", "area": "בטן (רצפה)", "equip": "מזרן", "back": true, "src": "Vaibhav Chauhan – ״לפני השינה״", "reps": {"1": "30 שנ׳ ×2 טווח קטן", "2": "40 שנ׳ ×2", "3": "50 חזרות"}, "video": 1, "day": "יום שלישי", "clip": "c/reverse_crunch.mp4"}, "rear_delt": {"id": "rear_delt", "name": "הרמת יד לאחור בעמידת שש", "area": "גב וכתפיים", "equip": "משקולת יד + מזרן", "back": false, "src": "FitwithCarla – פלג גוף עליון", "reps": {"1": "30 שנ׳ ×2 (חצי בכל צד)", "2": "25 חזרות ×2 לכל צד", "3": "25 חזרות ×3 לכל צד"}, "video": 1, "day": "יום רביעי", "clip": "c/rear_delt.mp4"}, "floor_press": {"id": "floor_press", "name": "לחיצת חזה על הרצפה", "area": "חזה", "equip": "2 משקולות יד + מזרן", "back": false, "src": "FitwithCarla – פלג גוף עליון", "reps": {"1": "30 שנ׳ ×2", "2": "40 חזרות ×2", "3": "40 חזרות ×3"}, "video": 1, "day": "יום רביעי", "clip": "c/floor_press.mp4"}, "floor_fly": {"id": "floor_fly", "name": "פרפר על הרצפה", "area": "חזה", "equip": "2 משקולות יד + מזרן", "back": false, "src": "FitwithCarla – פלג גוף עליון", "reps": {"1": "30 שנ׳ ×2", "2": "25 חזרות ×3", "3": "25 חזרות ×4"}, "video": 1, "day": "יום רביעי", "clip": "c/floor_fly.mp4"}, "bent_row": {"id": "bent_row", "name": "חתירה בהטיה קדימה", "area": "גב", "equip": "2 משקולות יד", "back": true, "src": "FitwithCarla – גב", "reps": {"1": "30 שנ׳ ×2 משקל קל", "2": "30 שנ׳ ×4, מנוחה 15", "3": "30 שנ׳ ×4 משקל בינוני"}, "video": 1, "day": "יום רביעי", "clip": "c/bent_row.mp4"}, "chair_squat": {"id": "chair_squat", "name": "סקוואט לכיסא", "area": "רגליים וישבן", "equip": "כיסא", "back": false, "src": "Shrutifitz (טבטה) – סקוואט עם נגיעה ברצפה", "reps": {"1": "30 שנ׳ ×2", "2": "40 שנ׳ ×2 עם משקולת", "3": "סקוואט עם נגיעה ברצפה 45 שנ׳ ×3"}, "video": 1, "day": "יום חמישי", "clip": "c/chair_squat.mp4"}, "side_squat": {"id": "side_squat", "name": "סקוואט צד לצד", "area": "רגליים וישבן", "equip": "בלי ציוד", "back": false, "src": "Shrutifitz (טבטה)", "reps": {"1": "30 שנ׳ ×2", "2": "40 שנ׳ ×2", "3": "45 שנ׳ ×3 עם קפיצה"}, "video": 1, "day": "יום חמישי", "clip": "c/side_squat.mp4"}, "seat_tuck": {"id": "seat_tuck", "name": "קירוב ברכיים בישיבה על כיסא", "area": "בטן", "equip": "כיסא", "back": true, "src": "Petra Genco – ״חובה״", "reps": {"1": "30 שנ׳ ×2", "2": "40 שנ׳ ×2", "3": "45 שנ׳ ×3"}, "video": 1, "day": "יום חמישי", "clip": "c/seat_tuck.mp4"}, "toe_touch": {"id": "toe_touch", "name": "נגיעה בכף רגל נגדית", "area": "גוף מלא", "equip": "בלי ציוד", "back": true, "src": "Shrutifitz (טבטה)", "reps": {"1": "30 שנ׳ ×2 לאט", "2": "40 שנ׳ ×2", "3": "20/10 טבטה"}, "video": 1, "day": "יום חמישי", "clip": "c/toe_touch.mp4"}, "butterfly": {"id": "butterfly", "name": "פרפר בשכיבה (פתיחת ברכיים)", "area": "מתיחות", "equip": "מזרן", "back": false, "src": "Vaibhav Chauhan – ״לפני השינה״", "reps": {"1": "30 שנ׳", "2": "30 שנ׳", "3": "30 שנ׳"}, "video": 1, "day": "כל יום (מתיחות)", "clip": "c/butterfly.mp4"}, "wipers": {"id": "wipers", "name": "סיבובי אגן לצדדים", "area": "מתיחות", "equip": "מזרן", "back": false, "src": "Vaibhav Chauhan – ״לפני השינה״", "reps": {"1": "30 שנ׳", "2": "30 שנ׳", "3": "50 חזרות"}, "video": 1, "day": "כל יום (מתיחות)", "clip": "c/wipers.mp4"}, "knee_hug_cd": {"id": "knee_hug_cd", "name": "חיבוק ברכיים ונשימה", "area": "מתיחות", "equip": "מזרן", "back": false, "src": "LazyFit – פילאטיס במיטה", "reps": {"1": "30 שנ׳", "2": "30 שנ׳", "3": "30 שנ׳"}, "video": 1, "day": "כל יום (מתיחות)", "clip": "c/knee_hug.mp4"}, "lat_raise": {"id": "lat_raise", "name": "הרחקה לצדדים", "area": "ידיים", "equip": "משקולות יד", "back": false, "src": "מאמן הידיים עם בקבוקי מים", "reps": {"1": "—", "2": "40 שנ׳ ×2", "3": "45 שנ׳ ×3"}, "video": null, "day": "יום שני", "clip": null}, "tri_overhead": {"id": "tri_overhead", "name": "טרייספס מעל הראש", "area": "ידיים", "equip": "משקולת יד אחת", "back": false, "src": "Filgiri Sonali · Selfit", "reps": {"1": "—", "2": "4 סטים ×25 בלי משקל", "3": "4 סטים ×25 עם משקולת"}, "video": null, "day": "יום שני", "clip": null}, "punches": {"id": "punches", "name": "אגרופים לצדדים", "area": "ידיים", "equip": "בקבוקי מים", "back": false, "src": "מאמן הידיים עם בקבוקי מים", "reps": {"1": "—", "2": "—", "3": "5 סטים ×20 שנ׳"}, "video": null, "day": "יום שני", "clip": null}, "kneel_heel": {"id": "kneel_heel", "name": "יד לעקב בכריעה", "area": "בטן (רצפה)", "equip": "מזרן", "back": false, "src": "Kartik (100 ביום)", "reps": {"1": "—", "2": "20 חזרות ×3", "3": "100 חזרות ביום"}, "video": null, "day": "יום שלישי", "clip": null}, "kneel_twist": {"id": "kneel_twist", "name": "סיבובי גו בכריעה", "area": "בטן (רצפה)", "equip": "מזרן", "back": true, "src": "FitwithCarla – בטן בכריעה", "reps": {"1": "—", "2": "25 חזרות ×2", "3": "25 חזרות ×3"}, "video": null, "day": "יום שלישי", "clip": null}, "leg_lift": {"id": "leg_lift", "name": "הרמת רגליים בשכיבה", "area": "בטן (רצפה)", "equip": "מזרן / מיטה", "back": true, "src": "LazyFit – פילאטיס במיטה", "reps": {"1": "—", "2": "—", "3": "45 שנ׳ ×3"}, "video": null, "day": "יום שלישי", "clip": null}, "reverse_fly": {"id": "reverse_fly", "name": "פרפר הפוך בהטיה", "area": "גב", "equip": "2 משקולות יד", "back": true, "src": "FitwithCarla – גב", "reps": {"1": "—", "2": "30 שנ׳ ×4", "3": "30 שנ׳ ×4"}, "video": null, "day": "יום רביעי", "clip": null}, "windmill": {"id": "windmill", "name": "טחנת רוח (יד לרגל נגדית)", "area": "גב", "equip": "בלי ציוד / משקולת", "back": true, "src": "FitwithCarla – גב", "reps": {"1": "—", "2": "—", "3": "30 שנ׳ ×4"}, "video": null, "day": "יום רביעי", "clip": null}, "stand_bend": {"id": "stand_bend", "name": "כפיפות צד בעמידה, ידיים למעלה", "area": "גוף מלא", "equip": "בלי ציוד", "back": false, "src": "FitwithCarla – גוף מלא בעמידה", "reps": {"1": "—", "2": "30 שנ׳ ×4, מנוחה 15", "3": "30 שנ׳ ×4"}, "video": null, "day": "יום חמישי", "clip": null}, "shuffle": {"id": "shuffle", "name": "קפיצות דשדוש", "area": "קרדיו", "equip": "בלי ציוד", "back": false, "src": "Shrutifitz (טבטה)", "reps": {"1": "—", "2": "—", "3": "20/10 טבטה"}, "video": null, "day": "יום חמישי", "clip": null}, "tabata": {"id": "tabata", "name": "טבטה 3 דקות (6 תרגילים)", "area": "קרדיו", "equip": "בלי ציוד", "back": false, "src": "Shrutifitz", "reps": {"1": "—", "2": "—", "3": "20 שנ׳ עבודה / 10 מנוחה ×6"}, "video": null, "day": "יום חמישי", "clip": null}}, "order": ["march", "step_jack", "arm_circles", "cross_crunch", "side_crunch", "wall_climber", "knee_crunch", "seat_open", "seat_pulse", "seat_press", "seat_curl", "knee_hug", "kneel_reach", "kneel_bend", "reverse_crunch", "rear_delt", "floor_press", "floor_fly", "bent_row", "chair_squat", "side_squat", "seat_tuck", "toe_touch", "butterfly", "wipers", "knee_hug_cd", "lat_raise", "tri_overhead", "punches", "kneel_heel", "kneel_twist", "leg_lift", "reverse_fly", "windmill", "stand_bend", "shuffle", "tabata"], "days": [{"key": "sun", "day": "יום ראשון", "focus": "בטן בעמידה", "main": ["cross_crunch", "side_crunch", "wall_climber", "knee_crunch"], "video": "v/sun.mp4"}, {"key": "mon", "day": "יום שני", "focus": "ידיים", "main": ["seat_open", "seat_pulse", "seat_press", "seat_curl"], "video": "v/mon.mp4"}, {"key": "tue", "day": "יום שלישי", "focus": "בטן על הרצפה", "main": ["knee_hug", "kneel_reach", "kneel_bend", "reverse_crunch"], "video": "v/tue.mp4"}, {"key": "wed", "day": "יום רביעי", "focus": "גב וחזה", "main": ["rear_delt", "floor_press", "floor_fly", "bent_row"], "video": "v/wed.mp4"}, {"key": "thu", "day": "יום חמישי", "focus": "גוף מלא", "main": ["chair_squat", "side_squat", "seat_tuck", "toe_touch"], "video": "v/thu.mp4"}], "warmup": ["march", "step_jack", "arm_circles"], "cooldown": ["butterfly", "wipers", "knee_hug_cd"], "backWarn": "בעיות גב: אם כואב – להפסיק ולדלג", "levels": {"1": {"name": "רמה 1 · קל", "work": 30, "rest": 15, "rounds": 2, "desc": "30 שניות עבודה · 15 מנוחה · 2 סבבים · בלי קפיצות, משקל קל או בלי משקל · כ-10 דקות"}, "2": {"name": "רמה 2 · בינוני", "work": 40, "rest": 15, "rounds": 2, "desc": "40 שניות עבודה · 15 מנוחה · 2 סבבים · משקולות יד קלות · כ-12–13 דקות"}, "3": {"name": "רמה 3 · מתקדם", "work": 45, "rest": 15, "rounds": 3, "desc": "45 שניות עבודה · 15 מנוחה · 3 סבבים · משקולות, גרסאות עם קפיצה · כ-15 דקות"}}, "dayNames": ["יום ראשון", "יום שני", "יום שלישי", "יום רביעי", "יום חמישי"]};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WARN = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 23 21H1z" fill="#E8A03B"/><rect x="11" y="8" width="2" height="7" fill="#14191B"/><circle cx="12" cy="18" r="1.2" fill="#14191B"/></svg>';
+const PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 4 20 12 7 20"/></svg>';
+const st = { get(k, d) { try { const v = localStorage.getItem('wo_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+             set(k, v) { try { localStorage.setItem('wo_' + k, JSON.stringify(v)); } catch (e) {} } };
+const DAYN = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const MON = ['בינואר','בפברואר','במרץ','באפריל','במאי','ביוני','ביולי','באוגוסט','בספטמבר','באוקטובר','בנובמבר','בדצמבר'];
+const now = new Date();
+const dow = now.getDay();
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const todayKey = iso(now);
+$('#date').textContent = `יום ${DAYN[dow]}, ${now.getDate()} ${MON[now.getMonth()]}`;
+let tab = 'today', dayIdx = dow <= 4 ? dow : 0, exFilter = '';
+const level = () => st.get('level', 1);
+const log = () => st.get('log', {});
+function weekStart(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - x.getDay()); return x; }
+function setLevelChip() { const L = DATA.levels[String(level())]; $('#lvN').textContent = level(); $('#lvName').textContent = L.name.split('·')[1].trim(); }
+
+function exRow(id, n, dur) {
+  const e = DATA.ex[id];
+  return `<div class="ex"><span class="num">${n}</span><div class="nm">${esc(e.name)}<small>${esc(e.equip)}</small>${e.back ? `<div class="warn">${WARN}<span>${esc(DATA.backWarn)}</span></div>` : ''}</div><span class="dur">${esc(dur)}</span>${e.clip ? `<button class="play" data-demo="${esc(id)}" aria-label="הדגמה: ${esc(e.name)}">${PLAY}</button>` : ''}</div>`;
+}
+
+function today() {
+  const d = DATA.days[dayIdx], lv = level(), L = DATA.levels[String(lv)];
+  const lg = log(); const done = !!lg[todayKey];
+  const rest = dow > 4 && !st.get('pickedWeekend', false);
+  const pills = DATA.days.map((x, i) => `<button class="pill amber${i === dayIdx ? ' on' : ''}" data-day="${i}">${esc(x.day)}${i === dow ? ' · היום' : ''}</button>`).join('');
+  const video = lv === 1
+    ? `<div class="vid"><video controls playsinline preload="metadata" src="${esc(d.video)}"></video></div>`
+    : `<div class="card rest"><div class="big">הסרטון של ${esc(L.name)} בהכנה</div><div class="muted" style="font-size:13.5px;line-height:1.6">בינתיים אפשר לעבוד עם הסרטון של רמה 1 ולהאריך כל תרגיל לפי הזמנים ברשימה: ${esc(L.desc)}.</div><button class="btn-ghost" data-lv1 style="margin-top:12px">להציג את הסרטון של רמה 1</button></div>`;
+  return `
+   ${dow > 4 ? `<div class="card note" style="margin-top:6px">היום ${dow === 5 ? 'שישי' : 'שבת'} – יום מנוחה. רוצה להשלים אימון שפספסת? בחרי יום.</div>` : ''}
+   <div class="pills" style="margin:8px 0 12px">${pills}</div>
+   <div class="card focus"><div class="t">${esc(d.day)} · <em>${esc(d.focus)}</em></div><span class="tag">${lv === 1 ? '10 דק׳' : lv === 2 ? '~13 דק׳' : '~16 דק׳'}</span></div>
+   <div style="margin-top:10px">${video}</div>
+   ${d.main.some(id => DATA.ex[id].back) ? `<div class="warn" style="margin-top:10px">${WARN}<span>יש היום תרגילים שמסומנים לגב: אם כואב – להפסיק ולדלג. שאר האימון ממשיך כרגיל.</span></div>` : ''}
+   <div class="sec"><h2>מה באימון</h2><span class="tag">${esc(L.work)} שנ׳ עבודה · ${esc(L.rest)} מנוחה</span></div>
+   <div class="card">
+    <div class="blk">חימום · 2 דקות</div>${DATA.warmup.map((id, i) => exRow(id, i + 1, '30 שנ׳')).join('')}
+   </div>
+   <div class="card" style="margin-top:8px">
+    <div class="blk">האימון · ${L.rounds} סבבים</div>${d.main.map((id, i) => exRow(id, i + 1, `${L.work} שנ׳ ×${L.rounds}`)).join('')}
+   </div>
+   <div class="card" style="margin-top:8px">
+    <div class="blk">מתיחות · דקה וחצי</div>${DATA.cooldown.map((id, i) => exRow(id, i + 1, '30 שנ׳')).join('')}
+   </div>
+   <div style="margin-top:16px"><button class="btn" id="doneBtn" ${done ? 'disabled' : ''}>${done ? 'האימון של היום סומן ✓' : 'סיימתי את האימון'}</button></div>`;
+}
+
+function plan() {
+  const lg = log(); const lv = level();
+  const ws = weekStart(now);
+  const weekCards = DATA.days.map((d, i) => { const dt = new Date(ws); dt.setDate(ws.getDate() + i); const k = iso(dt);
+    return `<div class="dayc${lg[k] ? ' done' : ''}${i === dow ? ' today' : ''}"><div class="d">${esc(d.day.replace('יום ', ''))}</div><div class="f">${esc(d.focus)}</div><div class="s">${lg[k] ? '✓' : ''}</div></div>`; }).join('');
+  const total = Object.keys(lg).length;
+  const thisWeek = DATA.days.filter((d, i) => { const dt = new Date(ws); dt.setDate(ws.getDate() + i); return lg[iso(dt)]; }).length;
+  const atLevel = Object.values(lg).filter(x => x.level === lv).length;
+  const goal = 10;
+  const steps = [1, 2, 3].map(n => { const L = DATA.levels[String(n)]; const cls = n < lv ? 'past' : n === lv ? 'now' : '';
+    const when = n === 1 ? 'שבועות 1–2' : n === 2 ? 'שבועות 3–4' : 'משבוע 5';
+    return `<div class="step ${cls}"><div class="dot">${n < lv ? '✓' : n}</div><div><div class="tt">${esc(L.name)} <span class="tag">· ${when}</span></div><div class="dd">${esc(L.desc)}</div></div></div>`; }).join('');
+  const ready = atLevel >= goal && lv < 3;
+  return `
+   <div class="sec" style="margin-top:6px"><h2>השבוע</h2><span class="tag">${thisWeek} מתוך 5</span></div>
+   <div class="card week">${weekCards}</div>
+   <div class="card stats" style="margin-top:8px">
+    <div class="stat"><b>${total}</b><span>אימונים בסך הכל</span></div>
+    <div class="stat"><b>${thisWeek}</b><span>השבוע</span></div>
+    <div class="stat"><b>${Math.min(atLevel, goal)}/${goal}</b><span>ברמה הנוכחית</span></div>
+   </div>
+   <div class="sec"><h2>מסלול ההתקדמות</h2></div>
+   <div class="card"><div class="steps">${steps}</div>
+    <div style="padding:0 14px 14px">
+     <div class="bar" aria-label="התקדמות ברמה"><i style="width:${Math.min(100, atLevel / goal * 100)}%"></i></div>
+     <div class="muted" style="font-size:12.5px;margin-top:8px;line-height:1.5">${lv === 3 ? 'הגעת לרמה הגבוהה. ממשיכים ושומרים על הרצף.' : ready ? 'השלמת 10 אימונים ברמה הזו – אם זה מרגיש קל, אפשר לעלות.' : `עוד ${goal - atLevel} אימונים ברמה הזו, ואז אפשר לעלות – רק אם זה מרגיש קל.`}</div>
+     ${lv < 3 ? `<button class="btn${ready ? '' : ' btn-ghost'}" id="lvUp" style="margin-top:12px">${ready ? 'לעלות לרמה ' + (lv + 1) : 'לעלות לרמה ' + (lv + 1) + ' בכל זאת'}</button>` : ''}
+     ${lv > 1 ? `<button class="btn-ghost" id="lvDown" style="width:100%;margin-top:8px">לחזור לרמה ${lv - 1}</button>` : ''}
+    </div>
+   </div>
+   <div class="card note" style="margin-top:10px">${WARN} <b style="color:#F3C77E">גב תחתון:</b> תרגילים שמסומנים במשולש – אם כואב, להפסיק ולדלג. לא מורידים אותם מהתוכנית, פשוט מדלגים ביום כואב.</div>`;
+}
+
+function exercises() {
+  const days = ['', ...DATA.dayNames, 'כל יום'];
+  const pills = days.map(x => `<button class="pill${x === exFilter ? ' on' : ''}" data-f="${esc(x)}">${x ? esc(x) : 'הכל'}</button>`).join('');
+  const list = DATA.order.map(id => DATA.ex[id]).filter(e => !exFilter || e.day.includes(exFilter)).map(e => `
+   <div class="card exc">
+    <div class="top"><div class="nm">${esc(e.name)}<div class="meta">${esc(e.day)} · ${esc(e.area)} · ${esc(e.equip)}</div></div>${e.clip ? `<button class="play" data-demo="${esc(e.id)}" aria-label="הדגמה">${PLAY}</button>` : ''}</div>
+    <div class="reps">${['1', '2', '3'].map(n => `<div class="${e.reps[n] === '—' ? 'off' : ''}"><b>רמה ${n}</b>${esc(e.reps[n])}</div>`).join('')}</div>
+    ${e.video ? `<span class="badge y">בסרטון · רמה ${e.video}</span>` : `<span class="badge n">עוד לא בסרטון · נכנס ברמה ${e.reps['2'] !== '—' ? 2 : 3}</span>`}
+    ${e.back ? `<div class="warn">${WARN}<span>${esc(DATA.backWarn)}</span></div>` : ''}
+    <div class="meta" style="margin-top:8px">מהסרטון של ${esc(e.src)}</div>
+   </div>`).join('');
+  return `<div class="pills" style="margin:6px 0 12px">${pills}</div>${list}`;
+}
+
+function render() {
+  for (const b of document.querySelectorAll('nav button')) b.classList.toggle('on', b.dataset.t === tab);
+  $('#main').innerHTML = tab === 'today' ? today() : tab === 'plan' ? plan() : exercises();
+  setLevelChip();
+}
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('button'); if (!t) return;
+  if (t.dataset.t) { tab = t.dataset.t; render(); scrollTo(0, 0); return; }
+  if (t.dataset.day !== undefined) { dayIdx = +t.dataset.day; render(); return; }
+  if (t.dataset.f !== undefined) { exFilter = t.dataset.f; render(); return; }
+  if (t.dataset.demo) { openDemo(t.dataset.demo); return; }
+  if (t.hasAttribute('data-lv1')) { const d = DATA.days[dayIdx]; t.closest('.card').outerHTML = `<div class="vid"><video controls playsinline preload="metadata" src="${esc(d.video)}"></video></div>`; return; }
+  if (t.id === 'doneBtn') { const l = log(); l[todayKey] = { day: DATA.days[dayIdx].key, level: level() }; st.set('log', l); render(); return; }
+  if (t.id === 'lvUp') { st.set('level', Math.min(3, level() + 1)); render(); return; }
+  if (t.id === 'lvDown') { st.set('level', Math.max(1, level() - 1)); render(); return; }
+  if (t.id === 'sh-x') { closeDemo(); }
+});
+function openDemo(id) {
+  const e = DATA.ex[id];
+  $('#sh-t').textContent = e.name;
+  $('#sh-b').innerHTML = `<video src="${esc(e.clip)}" autoplay loop muted playsinline></video>
+   <div class="muted" style="font-size:13px;margin-top:10px">${esc(e.equip)} · רמה ${level()}: ${esc(e.reps[String(level())] === '—' ? e.reps['1'] : e.reps[String(level())])}</div>
+   ${e.back ? `<div class="warn">${WARN}<span>${esc(DATA.backWarn)}</span></div>` : ''}`;
+  $('#sheet').hidden = false;
+}
+function closeDemo() { $('#sheet').hidden = true; $('#sh-b').innerHTML = ''; }
+$('#sheet').addEventListener('click', ev => { if (ev.target.id === 'sheet') closeDemo(); });
+addEventListener('keydown', ev => { if (ev.key === 'Escape') closeDemo(); });
+render();
+if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+}
+</script>
+</body>
+</html>
